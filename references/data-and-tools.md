@@ -68,11 +68,17 @@ CC 点是显式事件，工具不自动插值。若需要连续曲线，先按�
 
 ## 命令
 
-在仓库目录中运行，路径按实际情况替换：
+在技能目录中运行，路径按实际情况替换。先准备演奏数据，再选择 [从零离线创建 CPR](cpr-new.md) 或编辑已有工程。
+
+```bash
+python scripts/cubase_project.py compile work/score.json --out work/performance.json
+python scripts/cpr_new.py --performance work/performance.json --instruments work/instruments.json --out work/composition.cpr
+```
+
+用户要求使用现有工程时，走已有轨道编辑流程。
 
 ```bash
 python scripts/cubase_project.py inspect work/template.cpr --out work/template-profile.json
-python scripts/cubase_project.py compile work/score.json --out work/performance.json
 python scripts/cubase_project.py build work/template.cpr --profile work/template-profile.json --performance work/performance.json --out work/composition.cpr --report work/validation.json
 ```
 

@@ -8,7 +8,7 @@
 
 ## 适合什么任务
 
-- “根据我的要求创作音乐，交付能继续编辑的 Cubase 工程。”
+- “从头创作并离线写出新的 Cubase 工程，使用本机已有音源。”
 - “把已有音乐实现到我的音源模板中，处理实际的奏法和表情。”
 - “使用指定的 SV 声库制作歌声，交付可编辑 SVP、人声与完整混音。”
 - “按已有音源和工程数据渲染音频，完成混音并输出试听。”
@@ -38,6 +38,7 @@ skill 的入口是 [SKILL.md](SKILL.md)，按当前任务选择模块。文件�
 | 操作 | 当前实现 |
 | --- | --- |
 | 将显式音符/CC 与毫秒补偿换算为演奏事件 | 支持 |
+| 从零写出空白工程和 VST3 乐器轨 | [实验性无模板写入器](references/cpr-new.md) |
 | 检查兼容 CPR，生成模板指纹和轨道清单 | 支持 |
 | 替换已有乐器轨的 MIDI，写入新 CPR | 支持观察过的 RIF2 模板结构 |
 | 调整 MIDI 片段长度与左右定位点 | 支持 |
@@ -55,7 +56,9 @@ skill 的入口是 [SKILL.md](SKILL.md)，按当前任务选择模块。文件�
 
 ## Cubase 最小使用路径
 
-准备自己有权使用的音源模板，仔细阅读 [数据与工具说明](references/data-and-tools.md)。以下命令中的 `work/` 存放私有工作数据，不提交到公开仓库。
+新建任务走 [从零离线创建 CPR](references/cpr-new.md)。空白工程可直接运行 `python scripts/cpr_new.py --out work/empty.cpr`。添加乐器轨时提供本次演奏数据和本机 VST3 预置。
+
+编辑已有工程或使用已指定的模板时，按 [数据与工具说明](references/data-and-tools.md) 运行下面的命令。`work/` 存放私有工作数据。
 
 ```bash
 python scripts/cubase_project.py inspect work/template.cpr --out work/template-profile.json
@@ -69,7 +72,7 @@ python scripts/cubase_project.py build work/template.cpr --profile work/template
 
 ## 按制作任务选工具
 
-基础 CPR 文件处理使用 Python 标准库。按需安装 MIDI 导入依赖 `requirements.txt`、Kontakt 静态检查依赖 `requirements-kontakt.txt` 或后台渲染依赖 `requirements-render.txt`。生成谱面 PDF 需要 LilyPond。使用者自行提供插件、声库和兼容模板。
+基础 CPR 文件处理使用 Python 标准库。按需安装 MIDI 导入依赖 `requirements.txt`、Kontakt 静态检查依赖 `requirements-kontakt.txt` 或后台渲染依赖 `requirements-render.txt`。生成谱面 PDF 需要 LilyPond。乐器轨使用本机安装的插件、声库和可读取的 VST3 预置。编辑既有工程时使用兼容 CPR。
 
 - [音源子技能](SKILL.md#音源子技能)按产品和版本列出可选的演奏教程。
 - [Kontakt 状态检查](references/kontakt-static.md)说明支持的输入、私人配置和音色名称识别范围。
@@ -106,10 +109,10 @@ lilypond -dno-point-and-click -o work/native-score examples/native-score.ly
 
 已有结构化数据且适合批量排谱时，可选择原有 `scripts/engrave.py`。v1 单谱表、v2 钢琴与多声部接口，以及 `examples/notation.json`、`examples/piano.json` 均保留；格式、依赖和核对方式见 [可选 JSON 排谱器](references/notation-json.md)。连音组、跨谱表等原生写法按谱面需要直接使用，JSON 接口缺少的功能无需逐项补齐。
 
-CPR 适配器仍要求已观察过的模板结构。本包未实现任意 `.ly` / CPR 互转、音频扒谱或 MusicXML 导出；同时交付工程时需落实对应音源和演奏数据。
+旧工程编辑器支持已观察过的 RIF2 结构。新工程使用 [无模板写入器](references/cpr-new.md)。本包未实现任意 `.ly` / CPR 互转、音频扒谱或 MusicXML 导出；同时交付工程时需落实对应音源和演奏数据。
 
 ## 公开内容与许可
 
-仓库包含原创说明、工具、数据示例和测试。使用者的路径、插件状态、素材与安装记录保存在自己的工作目录。使用时自行提供合法拥有的模板及音源。
+仓库包含原创说明、工具、数据示例和测试。使用者的路径、插件状态、素材与安装记录保存在自己的工作目录。使用本机有权读取的音源预置。编辑旧工程时使用有权处理的 CPR。
 
 本仓库的原创说明和工具采用 MIT 许可。商业音源和插件遵循各厂商许可。[许可证](LICENSE) · [CPR 公开研究来源](references/cpr-format.md#公开研究来源)

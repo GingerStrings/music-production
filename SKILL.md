@@ -1,6 +1,6 @@
 ---
 name: music-production
-description: Compose and arrange music with artistic expression as the priority, produce Synthesizer V vocals, render and mix local instruments, and deliver editable Cubase CPR/SVP projects or LilyPond scores. Also supports native CPR inspection, instrument-state work, SV plugin-load recovery, audio previews, and notation. Audio transcription and arbitrary CPR-to-score conversion are not implemented.
+description: Compose and arrange music with artistic expression as the priority, produce Synthesizer V vocals, render and mix local instruments, and deliver editable Cubase CPR/SVP projects or LilyPond scores. Includes experimental template-free offline CPR creation, existing-project editing and inspection, and instrument-state work. Audio transcription and arbitrary CPR-to-score conversion are not implemented.
 ---
 
 # 音乐创作与制作
@@ -26,7 +26,7 @@ description: Compose and arrange music with artistic expression as the priority,
 | 作曲、编曲与音源演奏 | 结合用户音乐意图，按 [演奏与音源实现](references/performance.md) 落实声部、奏法和表情 |
 | SV 歌声、SVP 与人声音频 | [Synthesizer V](references/synthesizer-v.md)，含指定声库、后台录音和同步对齐 |
 | 音频渲染、混音与试听 | [音频渲染](references/offline-render.md)，按实际信号路径输出音频 |
-| Cubase 原生工程 | [CPR 格式](references/cpr-format.md) 与 [轨道构建](references/cpr-scaffold.md) |
+| Cubase 原生工程 | 新建读 [从零离线创建 CPR](references/cpr-new.md)。续写或用户指定模板时读 [CPR 格式](references/cpr-format.md) 和 [轨道构建](references/cpr-scaffold.md) |
 | 总谱、分谱与可编辑乐谱 | [LilyPond 记谱](references/notation.md) |
 
 只读取当前任务需要的模块；输出格式与是否运行软件遵循用户要求。
@@ -70,7 +70,7 @@ Kontakt 音色库的工程与状态操作见 [Kontakt 音色库共用操作](ref
 
 ## 确定 Cubase 实现条件
 
-记录目标 Cubase 版本、输出位置、可用音源与已有模板，以及后台插件执行、前台界面和 Computer Use 各自的授权范围。前台界面和 Computer Use 默认禁止，仅按上方规则接受用户的明确授权；允许写文件或后台插件渲染不扩大这两项权限。
+从当前任务确认目标 Cubase 版本、输出位置和可用音源。新建工程默认走无模板的文件写入路径。已有工程和模板在用户要求续写、修改或明确指定使用时进入流程。后台插件执行、前台界面和 Computer Use 的授权分别判断。前台界面和 Computer Use 默认禁止，仅按上方规则接受用户的明确授权；允许写文件或后台插件渲染不扩大这两项权限。
 
 用户要求纯静态处理时，使用文件和终端工具；不要启动 Cubase/Kontakt、后台宿主或插件 DLL。用户要求音频制作或试听且会话允许插件执行时，可使用下方离线渲染流程。现有授权继续有效，禁止界面自动化与禁止后台插件运行分别判断。
 
@@ -78,7 +78,7 @@ Kontakt 音色库的工程与状态操作见 [Kontakt 音色库共用操作](ref
 
 区分插件已安装、保存状态可读取、采样盘当前在线和实际发声验证。用户说明采样盘离线时，保留原音色和路径，标明需要重新连接的依赖。
 
-音源实现见 [references/performance.md](references/performance.md)。首次接触 CPR 适配器时读 [references/cpr-format.md](references/cpr-format.md)。
+音源实现见 [演奏与音源实现](references/performance.md)。新建读 [从零离线创建 CPR](references/cpr-new.md)。编辑已有 CPR 时读 [CPR 格式](references/cpr-format.md)。
 
 识别已有 CPR 中的 Kontakt 音色、处理未命名轨道或静态读取保存的乐器名称时，先读 [references/kontakt-static.md](references/kontakt-static.md)，使用 `scripts/inspect_kontakt.py`。它提取轨道组件状态、验证引擎指纹、还原 NIS/FastLZ 数据并交叉核对 NKI 名称，无需启动插件或使用界面。外层没有可读字符串时继续按此入口检查；仅凭轨名或旋律形态不能确认乐器。保存状态的身份与活动槽位、样本在线、实际发声分别报告。
 
@@ -101,7 +101,15 @@ Kontakt 音色库的工程与状态操作见 [Kontakt 音色库共用操作](ref
 
 ## 写入原生 CPR
 
-优先从用户有权使用、已有正确音源和路由的 CPR 副本开始，使用兼容当前模板的适配器。只有新增或修改格式适配、遇到具体读取错误时，才针对受影响结构排查；不把额外的格式审计当作每次创作的前置流程。
+### 从零新建
+
+新建空白工程或带乐器轨的新作品时，先用 [`scripts/cpr_new.py`](scripts/cpr_new.py)。它根据本次演奏数据和本机 `.vstpreset` 写出新 CPR；空白工程只需要输出路径。直接开始作曲和准备本机音源，模板不作开工条件。用户要求从零或纯文件工作时，按 [无模板写入](references/cpr-new.md) 完成，无需已有 CPR 或界面操作。
+
+先查相关的本地预置和音源记录。指定音色缺少可用预置时，继续完成已能确定的创作，说明缺少的具体状态。实验性写入器按实际静态回读结果交付，未经确认的宿主加载和发声应标明。
+
+### 编辑既有工程或使用指定模板
+
+用户要求修改已有工程、保留现有路由或使用明确指定的模板时，从用户有权使用的 CPR 副本开始。新增或修改格式适配、遇到读取错误时，针对受影响结构排查。
 
 附带适配器支持观察过的 RIF2 结构：`scripts/cubase_project.py` 编辑已有乐器轨，每轨一个从零开始的 MIDI part。schema v2 支持变速图、拍号图、音符、CC、program change 和 14 位弯音，调整片段长度和秒制定位点，并保留乐器状态与路由。schema v1 继续支持与模板一致的固定速度和拍号。
 
