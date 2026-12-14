@@ -1,6 +1,6 @@
 ---
 name: noire-performance
-description: "实现 Native Instruments NOIRE Pure / Felt 的 Kontakt 钢琴演奏与音色配置；用于力度响应、延音 / 半踏 / 复踏、静默键、共鸣释音、Particles Engine 和效果状态。"
+description: "实现 Native Instruments NOIRE Pure / Felt 的 Kontakt 钢琴演奏与音色配置，处理力度响应、CC64 延音、半踏、复踏、静默键、共鸣释音、Particles Engine 和效果状态，排查导出后钢琴延音过短或消失的问题。"
 ---
 
 # NOIRE 钢琴
@@ -13,7 +13,7 @@ description: "实现 Native Instruments NOIRE Pure / Felt 的 Kontakt 钢琴演�
 
 1. 确认 Pure 或 Felt、具体 snapshot、Kontakt 槽位 / 通道、Particles 开关与混合量，以及已有踏板和参数自动化。两套 NKI 对应不同的录音处理，按用户选择保留。
 2. 音乐音符力度结合当前九种 Velocity Curve 之一、Color、Dynamics 和 Silent Key 设置处理。不要把管弦乐的 CC1 动态交叉渐变规则用于本库，也不要为修复静默键行为而无依据地整体抬高力度。
-3. 延音采用已确认的 CC64 接收映射；半踏与复踏还须匹配 Half Pedal / Repedal 状态。保存 note-off、踏板及其先后关系，区分手指离键与实际声音结束；重复音、换踏和句尾各按音乐处理。
+3. 按和声与乐句分别安排手指离键和踏板释放。短触键需要连贯余音时，让 CC64 在目标音的 note-off 之前生效，松键后保持到预期换踏或收音处。保留有意的断奏和留白。按当前预置确认 CC64 映射及 Half Pedal / Repedal 状态。试听中延音异常时，按[延音排查](references/piano-controls.md#延音过短或消失时)处理。
 4. Release Samples、Resonance、Overtones、Attack、噪声和调律分别属于音色状态。保留有意的机械声、环境声与共鸣，不把所有附加声音统一当作错误。
 5. Particles 能主动产生额外音符；选择声音类型、模式、Sync、Density、Decay 和 Mix 时保留音乐目的。需要逐音钢琴输出时检查它是否应启用；已有声音设计任务不自动关闭它。
 6. 保留音符的音乐位置和触发位置。没有本预置的起音依据时，不套用弦乐提前量；同步效果需要真实宿主速度支持，输出保留踏板、共鸣和效果尾音。
